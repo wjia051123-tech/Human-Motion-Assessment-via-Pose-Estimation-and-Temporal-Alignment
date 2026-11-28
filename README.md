@@ -17,10 +17,12 @@
 
 ### 输出结果示例
 
-| 示例 1 | 示例 2 | 示例 3 |
-| --- | --- | --- |
-| ![结果示例 1](assets/results/comparison-01.jpg) | ![结果示例 2](assets/results/comparison-02.jpg) | ![结果示例 3](assets/results/comparison-03.jpg) |
-
+| 示例 1 | 示例 2 |
+| --- | --- |
+| ![结果示例 1](assets/results/comparison-01.jpg) | ![结果示例 2](assets/results/comparison-02.jpg) |
+| 示例 3 | 示例 4 |
+| --- | --- |
+| ![结果示例 3](assets/results/comparison-03.png) | ![结果示例 4](assets/results/comparison-04.png) |
 ## 主要技术流程
 
 1. 使用 YOLOv8-Pose 提取 COCO 17 个身体关键点。
@@ -113,7 +115,8 @@ python motion_assessment.py
 ├── assets/results/
 │   ├── comparison-01.jpg
 │   ├── comparison-02.jpg
-│   └── comparison-03.jpg
+│   ├── comparison-03.png
+│   └── comparison-04.png
 └── docs/
     └── technical-report-cn.docx
 ```
@@ -124,5 +127,5 @@ python motion_assessment.py
 
 ## English summary
 
-This project compares human motion videos using YOLOv8-Pose, FastDTW temporal alignment, joint-angle features, and adaptive scoring. The repository includes the full source code, three selected result images, the technical report, and a looping GIF preview plus the original shorter MP4 demonstration video.
+This project compares human motion videos using YOLOv8-Pose, FastDTW temporal alignment, joint-angle features, and adaptive scoring. The repository includes the full source code, four selected result images, the technical report, and a looping GIF preview plus the original shorter MP4 demonstration video.
 
