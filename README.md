@@ -2,32 +2,26 @@
 
 > A desktop tool for comparing a learner's movement against a reference video using **YOLOv8-Pose**, **FastDTW temporal alignment**, joint-angle features, and an adaptive multi-dimensional scoring pipeline.
 
-[中文技术报告](docs/technical-report-cn.docx) · [Demo video](demo/program-demo.mp4) · [Key source code](motion_assessment.py)
+[涓枃鎶€鏈姤鍛奭(docs/technical-report-cn.docx) 路 [Demo video](demo/program-demo.mp4) 路 [Key source code](motion_assessment.py)
 
 ## Highlights
 
-- **Pose-aware comparison** — extracts COCO-17 body keypoints from reference and comparison videos with YOLOv8-Pose.
-- **Speed-invariant alignment** — uses FastDTW to align motion sequences, so actions performed at different speeds can be compared fairly.
-- **Kinematic features** — evaluates left/right arm and leg joint angles after torso-based skeleton normalization.
-- **Adaptive assessment** — combines local shape fit, pose cosine similarity, motion activity weighting, and phase-level analysis.
-- **Actionable output** — exports ranked mismatch frames and a standalone interactive HTML report with synchronized visual evidence.
-- **Accessible workflow** — a PySimpleGUI interface lets users choose two videos and an output directory without writing code.
+- **Pose-aware comparison** 鈥?extracts COCO-17 body keypoints from reference and comparison videos with YOLOv8-Pose.
+- **Speed-invariant alignment** 鈥?uses FastDTW to align motion sequences, so actions performed at different speeds can be compared fairly.
+- **Kinematic features** 鈥?evaluates left/right arm and leg joint angles after torso-based skeleton normalization.
+- **Adaptive assessment** 鈥?combines local shape fit, pose cosine similarity, motion activity weighting, and phase-level analysis.
+- **Actionable output** 鈥?exports ranked mismatch frames and a standalone interactive HTML report with synchronized visual evidence.
+- **Accessible workflow** 鈥?a PySimpleGUI interface lets users choose two videos and an output directory without writing code.
 
 ## Pipeline
 
 ```text
-Reference video ──┐                         ┌─> Keypoint normalization
-                  ├─> YOLOv8-Pose ─> poses ─┼─> Joint-angle trajectories
-Comparison video ─┘                         └─> Motion activity features
-                                                     │
-                                                     ▼
-                                              FastDTW alignment
-                                                     │
-                                                     ▼
-                             LSF / cosine similarity / adaptive weighting
-                                                     │
-                                                     ▼
-                    Ranked error frames + charts + interactive HTML report
+Reference video 鈹€鈹€鈹?                        鈹屸攢> Keypoint normalization
+                  鈹溾攢> YOLOv8-Pose 鈹€> poses 鈹€鈹尖攢> Joint-angle trajectories
+Comparison video 鈹€鈹?                        鈹斺攢> Motion activity features
+                                                     鈹?                                                     鈻?                                              FastDTW alignment
+                                                     鈹?                                                     鈻?                             LSF / cosine similarity / adaptive weighting
+                                                     鈹?                                                     鈻?                    Ranked error frames + charts + interactive HTML report
 ```
 
 ## Showcase
@@ -44,17 +38,64 @@ The recorded application walkthrough is included in [`demo/program-demo.mp4`](de
 
 The application also produces an interactive report that supports joint-specific charts, hover details, and frame-level visual inspection.
 
+## Key code highlights
+
+The repository keeps the complete implementation in [`motion_assessment.py`](motion_assessment.py). For a quick technical overview, these are the three most important parts:
+
+### 1. Skeleton normalization
+
+The hip midpoint is used as the origin and torso length as the scale, reducing the effect of camera distance and body size:
+
+```python
+def normalize_skeleton(kps):
+    mid_hip = (kps[KP["left_hip"]][:2] + kps[KP["right_hip"]][:2]) / 2
+    mid_shoulder = (kps[KP["left_shoulder"]][:2] + kps[KP["right_shoulder"]][:2]) / 2
+    scale = 100.0 / (np.linalg.norm(mid_shoulder - mid_hip) + 1e-6)
+    normalized = np.zeros_like(kps)
+    for i in range(len(kps)):
+        normalized[i][:2] = scale * (kps[i][:2] - mid_hip)
+    return normalized
+```
+
+### 2. Joint-angle features
+
+Four interpretable features summarize arm and leg posture for every sampled frame:
+
+```python
+def calculate_joint_angles(kps):
+    def pt(name):
+        return kps[KP[name]][:2]
+    return {
+        "left_arm": calculate_angle(pt("left_shoulder"), pt("left_elbow"), pt("left_wrist")),
+        "right_arm": calculate_angle(pt("right_shoulder"), pt("right_elbow"), pt("right_wrist")),
+        "left_leg": calculate_angle(pt("left_hip"), pt("left_knee"), pt("left_ankle")),
+        "right_leg": calculate_angle(pt("right_hip"), pt("right_knee"), pt("right_ankle")),
+    }
+```
+
+### 3. FastDTW alignment and LSF score
+
+FastDTW aligns sequences performed at different speeds; the LSF score then reports the proportion of aligned frames whose angle error exceeds the threshold:
+
+```python
+def dtw_lsf_score(seq1, seq2, theta=10.0):
+    s1, s2 = [(v,) for v in seq1], [(v,) for v in seq2]
+    _, path = fastdtw(s1, s2, dist=euclidean)
+    errors = [abs(seq1[i] - seq2[j]) > theta for i, j in path]
+    lsf_ratio = sum(errors) / len(path)
+    return round((1 - lsf_ratio) * 100, 1), lsf_ratio, path
+```
 ## Repository layout
 
 ```text
 .
-├── motion_assessment.py       # Main GUI, pose processing, DTW, scoring, and report generation
-├── requirements.txt           # Python dependencies
-├── demo/
-│   └── program-demo.mp4       # Recorded product demonstration (Git LFS)
-├── assets/results/            # Curated visual output samples for the README
-└── docs/
-    └── technical-report-cn.docx  # Original Chinese technical report
+鈹溾攢鈹€ motion_assessment.py       # Main GUI, pose processing, DTW, scoring, and report generation
+鈹溾攢鈹€ requirements.txt           # Python dependencies
+鈹溾攢鈹€ demo/
+鈹?  鈹斺攢鈹€ program-demo.mp4       # Recorded product demonstration (Git LFS)
+鈹溾攢鈹€ assets/results/            # Curated visual output samples for the README
+鈹斺攢鈹€ docs/
+    鈹斺攢鈹€ technical-report-cn.docx  # Original Chinese technical report
 ```
 
 ## Getting started
