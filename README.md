@@ -1,46 +1,63 @@
 # Human Motion Assessment via Pose Estimation and Temporal Alignment
 
-基于 YOLOv8-Pose 与 FastDTW 的智能运动姿态对比分析系统。
+An intelligent human-motion comparison system based on YOLOv8-Pose and FastDTW.
 
-本项目通过人体关键点检测、骨架归一化、关节角度特征提取和动态时间规整，对标准动作视频与待评估动作视频进行时序对齐和多维度评分。
+This project detects human body keypoints, normalizes skeletons, extracts joint-angle features, aligns motion sequences with Dynamic Time Warping (DTW), and produces multi-dimensional movement scores for a reference video and an input video.
 
-## 项目展示
+## Project Showcase
 
-- [核心代码：motion_assessment.py](motion_assessment.py)
-- [技术报告：docs/technical-report-cn.docx](docs/technical-report-cn.docx)
-- [程序演示视频 GIF：demo/program-demo.gif](demo/program-demo.gif)（页面直接循环播放）
-- [原始 MP4 视频：demo/program-demo.mp4](demo/program-demo.mp4)
+- [Core implementation: motion_assessment.py](motion_assessment.py)
+- [Technical report (Chinese source): docs/technical-report-cn.docx](docs/technical-report-cn.docx)
+- [Looping program demonstration GIF: demo/program-demo.gif](demo/program-demo.gif)
+- [Original MP4 demonstration video: demo/program-demo.mp4](demo/program-demo.mp4)
 
-### 程序演示（GIF 循环播放）
+### Program Demonstration
 
-![程序演示 GIF](demo/program-demo.gif)
+The GIF below loops automatically on the repository page.
 
-### 输出结果示例
+![Program demonstration](demo/program-demo.gif)
 
-| 示例 1 | 示例 2 |
-| --- | --- |
-| ![结果示例 1](assets/results/comparison-01.jpg) | ![结果示例 2](assets/results/comparison-02.jpg) |
-| 示例 3 | 示例 4 |
-| --- | --- |
-| ![结果示例 3](assets/results/comparison-03.png) | ![结果示例 4](assets/results/comparison-04.png) |
-## 主要技术流程
+### Selected Output Examples
 
-1. 使用 YOLOv8-Pose 提取 COCO 17 个身体关键点。
-2. 以髋部中点为原点、躯干长度为尺度进行骨架归一化。
-3. 计算左臂、右臂、左腿、右腿四组关节角度。
-4. 使用 FastDTW 对不同速度的动作序列进行时序对齐。
-5. 综合 LSF 评分、姿态余弦相似度、运动活跃度权重和动作分段结果。
-6. 导出偏差较大的对比帧，并生成交互式 HTML 报告。
+All four showcase images use the same 1200 × 800 presentation canvas. The original image content is preserved with aspect-ratio-aware padding so that the examples align consistently in the two-column layout.
 
-## 重点代码展示
+<table>
+  <tr>
+    <td width="50%"><img src="assets/results/comparison-01.jpg" alt="Output example 1" width="100%"></td>
+    <td width="50%"><img src="assets/results/comparison-02.jpg" alt="Output example 2" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Output Example 1</strong></td>
+    <td align="center"><strong>Output Example 2</strong></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/results/comparison-03.png" alt="Output example 3" width="100%"></td>
+    <td width="50%"><img src="assets/results/comparison-04.png" alt="Output example 4" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Output Example 3</strong></td>
+    <td align="center"><strong>Output Example 4</strong></td>
+  </tr>
+</table>
 
-完整实现位于 [motion_assessment.py](motion_assessment.py)。下面展示三个最核心的代码部分。
+## Main Technical Pipeline
 
-### 1. 骨架归一化
+1. Use YOLOv8-Pose to extract the 17 COCO body keypoints.
+2. Normalize the skeleton using the midpoint of the hips as the origin and torso length as the scale.
+3. Calculate four groups of joint-angle features for the left arm, right arm, left leg, and right leg.
+4. Use FastDTW to align motion sequences performed at different speeds.
+5. Combine LSF scores, pose cosine similarity, motion-activity weights, and motion-segment information.
+6. Export frames with large deviations and generate an interactive HTML report.
 
-消除拍摄距离、人物身材比例和画面位置对比较结果的影响：
+## Highlighted Code
 
-```python
+The complete implementation is available in motion_assessment.py. The following sections show three of the most important components.
+
+### 1. Skeleton Normalization
+
+This removes the effects of camera distance, body proportions, and the person's position in the frame:
+
+~~~python
 def normalize_skeleton(kps):
     left_hip = kps[KP['left_hip']][:2]
     right_hip = kps[KP['right_hip']][:2]
@@ -52,13 +69,13 @@ def normalize_skeleton(kps):
     for i in range(len(kps)):
         normalized[i][:2] = scale * (kps[i][:2] - mid_hip)
     return normalized
-```
+~~~
 
-### 2. 关节角度特征
+### 2. Joint-Angle Features
 
-将每一帧的姿态转换为可解释的手臂和腿部角度特征：
+This converts each pose frame into interpretable arm and leg angle features:
 
-```python
+~~~python
 def calculate_joint_angles(kps):
     def pt(name):
         return kps[KP[name]][:2]
@@ -72,13 +89,13 @@ def calculate_joint_angles(kps):
         'right_leg': calculate_angle(pt('right_hip'),
                                       pt('right_knee'), pt('right_ankle')),
     }
-```
+~~~
 
-### 3. FastDTW 时序对齐与 LSF 评分
+### 3. FastDTW Alignment and LSF Scoring
 
-解决不同人员动作速度不同导致的逐帧错位问题：
+This addresses frame-by-frame misalignment caused by different movement speeds:
 
-```python
+~~~python
 def dtw_lsf_score(seq1, seq2, theta=10.0):
     s1 = [(v,) for v in seq1]
     s2 = [(v,) for v in seq2]
@@ -89,22 +106,22 @@ def dtw_lsf_score(seq1, seq2, theta=10.0):
     lsf_ratio = lsf_count / len(path)
     score = round((1 - lsf_ratio) * 100, 1)
     return score, lsf_ratio, path
-```
+~~~
 
-## 运行方法
+## Usage
 
-```bash
+~~~bash
 python -m venv .venv
-.\.venv\Scripts\activate
+.venv/Scripts/Activate.ps1
 pip install -r requirements.txt
 python motion_assessment.py
-```
+~~~
 
-程序启动后，依次选择标准动作视频、对比动作视频和输出文件夹。首次运行时，Ultralytics 可能会自动下载 `yolov8s-pose.pt` 模型文件。
+After launch, select the reference action video, the comparison action video, and an output directory in sequence. On the first run, Ultralytics may automatically download the yolov8s-pose.pt model.
 
-## 目录结构
+## Repository Structure
 
-```text
+~~~text
 .
 ├── motion_assessment.py
 ├── requirements.txt
@@ -119,13 +136,12 @@ python motion_assessment.py
 │   └── comparison-04.png
 └── docs/
     └── technical-report-cn.docx
-```
+~~~
 
-## 注意事项
+## Limitations
 
-当前版本面向单人、离线、二维视频分析。多人场景、严重遮挡、低清晰度视频和依赖深度信息的动作可能影响评估准确性。
+The current version is designed for offline, two-dimensional analysis of a single person. Multiple people, severe occlusion, low-resolution videos, and motions that require depth information may reduce assessment accuracy.
 
-## English summary
+## English Summary
 
-This project compares human motion videos using YOLOv8-Pose, FastDTW temporal alignment, joint-angle features, and adaptive scoring. The repository includes the full source code, four selected result images, the technical report, and a looping GIF preview plus the original shorter MP4 demonstration video.
-
+This repository provides a complete human-motion assessment pipeline using YOLOv8-Pose, FastDTW temporal alignment, joint-angle features, and adaptive scoring. It includes the source code, four aligned output examples, the technical report, a looping GIF preview, and the original MP4 demonstration video.
