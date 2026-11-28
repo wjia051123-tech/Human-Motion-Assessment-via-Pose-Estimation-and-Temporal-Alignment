@@ -1,4 +1,4 @@
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
 .venv/
@@ -10,7 +10,7 @@ runs/
 
 # Generated analysis artifacts
 output/
-results/
+/results/
 *.log
 
 # OS / editor

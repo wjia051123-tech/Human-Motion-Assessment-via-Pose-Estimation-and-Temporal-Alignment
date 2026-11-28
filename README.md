@@ -1,4 +1,4 @@
-﻿# Human Motion Assessment via Pose Estimation and Temporal Alignment
+# Human Motion Assessment via Pose Estimation and Temporal Alignment
 
 基于 YOLOv8-Pose 与 FastDTW 的智能运动姿态对比分析系统。
 
@@ -8,7 +8,12 @@
 
 - [核心代码：motion_assessment.py](motion_assessment.py)
 - [技术报告：docs/technical-report-cn.docx](docs/technical-report-cn.docx)
-- [程序演示视频：demo/program-demo.mp4](demo/program-demo.mp4)
+- [程序演示视频 GIF：demo/program-demo.gif](demo/program-demo.gif)（页面直接循环播放）
+- [原始 MP4 视频：demo/program-demo.mp4](demo/program-demo.mp4)
+
+### 程序演示（GIF 循环播放）
+
+![程序演示 GIF](demo/program-demo.gif)
 
 ### 输出结果示例
 
@@ -103,6 +108,7 @@ python motion_assessment.py
 ├── requirements.txt
 ├── README.md
 ├── demo/
+│   ├── program-demo.gif
 │   └── program-demo.mp4
 ├── assets/results/
 │   ├── comparison-01.jpg
@@ -118,4 +124,5 @@ python motion_assessment.py
 
 ## English summary
 
-This project compares human motion videos using YOLOv8-Pose, FastDTW temporal alignment, joint-angle features, and adaptive scoring. The repository includes the full source code, three selected result images, the technical report, and the shorter program demonstration video.
+This project compares human motion videos using YOLOv8-Pose, FastDTW temporal alignment, joint-angle features, and adaptive scoring. The repository includes the full source code, three selected result images, the technical report, and a looping GIF preview plus the original shorter MP4 demonstration video.
+
